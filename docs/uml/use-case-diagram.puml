@@ -1,0 +1,52 @@
+@startuml Online_Shop_Use_Case_Diagram
+
+!define RECTANGLE class
+
+title Online Shop System - Use Case Diagram
+
+left to right direction
+
+actor "User" as User
+actor "Admin" as Admin
+
+rectangle "Online Shop System" {
+  usecase "Browse Products" as UC1
+  usecase "View Product Details" as UC2
+  usecase "Add to Cart" as UC3
+  usecase "Manage Cart Items" as UC4
+  usecase "Place Order" as UC5
+  usecase "View Order History" as UC6
+  
+  usecase "Create Product" as UC7
+  usecase "Update Product" as UC8
+  usecase "Delete Product" as UC9
+  usecase "Manage Inventory" as UC10
+}
+
+User --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+
+Admin --> UC7
+Admin --> UC8
+Admin --> UC9
+Admin --> UC10
+
+UC3 ..> UC1 : <<include>>
+UC5 ..> UC4 : <<include>>
+
+note right of UC1
+  Users can browse all
+  available products with
+  filtering by category
+end note
+
+note right of UC7
+  Admins have full CRUD
+  operations on products
+end note
+
+@enduml

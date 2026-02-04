@@ -1,0 +1,91 @@
+@startuml Online_Shop_Class_Diagram
+
+title Online Shop System - Class Diagram
+
+class Product {
+  - id: String
+  - name: String
+  - description: String
+  - price: Decimal
+  - stock: Int
+  - category: String
+  - imageUrl: String
+  - createdAt: DateTime
+  - updatedAt: DateTime
+  --
+  + create(): Product
+  + update(): Product
+  + delete(): void
+  + findAll(): Product[]
+  + findById(id: String): Product
+}
+
+class CartItem {
+  - id: String
+  - sessionId: String
+  - productId: String
+  - quantity: Int
+  - createdAt: DateTime
+  --
+  + addToCart(): CartItem
+  + updateQuantity(quantity: Int): CartItem
+  + removeFromCart(): void
+  + getCartItems(sessionId: String): CartItem[]
+}
+
+class Order {
+  - id: String
+  - sessionId: String
+  - total: Decimal
+  - status: OrderStatus
+  - createdAt: DateTime
+  - updatedAt: DateTime
+  --
+  + createOrder(): Order
+  + updateStatus(status: OrderStatus): Order
+  + getOrders(sessionId: String): Order[]
+  + getOrderById(id: String): Order
+}
+
+class OrderItem {
+  - id: String
+  - orderId: String
+  - productId: String
+  - quantity: Int
+  - price: Decimal
+  --
+  + addOrderItem(): OrderItem
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+Product "1" -- "0..*" CartItem : contains
+Product "1" -- "0..*" OrderItem : includes
+Order "1" -- "1..*" OrderItem : has
+Order ..> OrderStatus : uses
+
+note right of Product
+  Main entity representing
+  products in the catalog.
+  Tracks inventory with stock field.
+end note
+
+note right of CartItem
+  Temporary storage for user's
+  shopping cart. Uses sessionId
+  for anonymous users.
+end note
+
+note right of Order
+  Represents completed purchases.
+  Contains multiple OrderItems
+  with snapshot of prices.
+end note
+
+@enduml

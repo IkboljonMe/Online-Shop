@@ -1,0 +1,86 @@
+@startuml Online_Shop_System_Architecture
+
+!define RECTANGLE rectangle
+
+title Online Shop System - High-Level Architecture Diagram
+
+skinparam componentStyle rectangle
+
+package "Client Layer" {
+  [Web Browser] as Browser
+  note right of Browser
+    React/Next.js UI
+    Responsive Design
+    Client-side State
+  end note
+}
+
+package "Application Server" {
+  package "Next.js Application" {
+    [Frontend Pages] as Pages
+    [API Routes (REST)] as API
+    
+    package "Service Layer" {
+      [ProductService] as PS
+      [CartService] as CS
+      [OrderService] as OS
+    }
+    
+    package "Data Access Layer" {
+      [Prisma ORM] as Prisma
+    }
+  }
+}
+
+package "Database Layer" {
+  database "PostgreSQL" as DB {
+    [Product Table]
+    [CartItem Table]
+    [Order Table]
+    [OrderItem Table]
+  }
+}
+
+package "Infrastructure" {
+  [Docker Container - App] as DockerApp
+  [Docker Container - DB] as DockerDB
+  [Docker Compose] as Compose
+}
+
+Browser -down-> Pages : HTTP/HTTPS
+Pages -down-> API : Internal Calls
+API -down-> PS : Business Logic
+API -down-> CS : Business Logic
+API -down-> OS : Business Logic
+
+PS -down-> Prisma : Data Operations
+CS -down-> Prisma : Data Operations
+OS -down-> Prisma : Data Operations
+
+Prisma -down-> DB : SQL Queries
+
+DockerApp .right.> "Next.js Application" : contains
+DockerDB .right.> DB : contains
+Compose .down.> DockerApp : orchestrates
+Compose .down.> DockerDB : orchestrates
+
+note right of API
+  RESTful Endpoints:
+  - /api/products
+  - /api/cart
+  - /api/orders
+end note
+
+note right of Prisma
+  Singleton Pattern
+  Connection Pooling
+  Type-safe Queries
+end note
+
+note bottom of DB
+  Relational Database
+  ACID Transactions
+  Foreign Key Constraints
+end note
+
+@enduml
